@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8">
+  <title>Health Insight</title>
+  
+
+</head>
+<body>
+<!-- partial:index.partial.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Health Insights</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>❤️</text></svg>">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #ff6ec4, #7873f5);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: #fff;
+    }
+
+    header {
+      background: rgba(0, 0, 0, 0.6);
+      padding: 15px;
+      text-align: center;
+      font-size: 1.8rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+      border-bottom: 2px solid #fff;
+    }
+
+    .container {
+      margin: 20px auto;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 30px;
+      width: 90%;
+      max-width: 900px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      backdrop-filter: blur(10px);
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 2rem;
+      background: linear-gradient(to right, #ffecd2, #fcb69f);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin: 15px 0 5px;
+    }
+
+    textarea, input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 2px solid black;
+      outline: none;
+      font-size: 1rem;
+      resize: none;
+      background: rgba(255,255,255,0.8);
+      color: #000;
+    }
+
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(45deg, #ff512f, #dd2476);
+      border: none;
+      border-radius: 12px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 12px;
+      font-size: 1rem;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <header>Health Insights</header>
+
+  <div class="container" id="mainPage">
+    <h1>Health Check</h1>
+    <form id="healthForm">
+      <label for="routine">Your Daily Routine</label>
+      <textarea id="routine" rows="3" placeholder="e.g., sleep 6 hrs, exercise 20 mins, eat fast food..."></textarea>
+
+      <label for="problems">Medical Problems</label>
+      <textarea id="problems" rows="2" placeholder="e.g., diabetes, high BP..."></textarea>
+
+      <label for="medications">Previous Medications</label>
+      <textarea id="medications" rows="2" placeholder="e.g., Metformin, Aspirin..."></textarea>
+
+      <label for="symptoms">Current Symptoms</label>
+      <textarea id="symptoms" rows="3" placeholder="e.g., headache, cough, fatigue..."></textarea>
+
+      <button type="button" onclick="analyzeHealth()">Analyze Health</button>
+      <button type="button" onclick="goToPlanner()">Go to Daily Planner →</button>
+      <button type="button" onclick="downloadPDF()">📄 Download PDF Summary</button>
+    </form>
+
+    <div id="result" class="result" style="display:none;"></div>
+  </div>
+
+  <div class="container" id="plannerPage" style="display:none;">
+    <h1>Daily Routine Planner</h1>
+    <form id="plannerForm">
+      <label for="sleep">Sleep Hours</label>
+      <input type="number" id="sleep" min="0" max="24" placeholder="e.g., 7">
+
+      <label for="water">Glasses of Water Drank</label>
+      <input type="number" id="water" min="0" max="30" placeholder="e.g., 6">
+
+      <label for="exercise">Minutes of Exercise</label>
+      <input type="number" id="exercise" min="0" max="300" placeholder="e.g., 30">
+
+      <label for="screen">Screen Time (hours)</label>
+      <input type="number" id="screen" min="0" max="24" placeholder="e.g., 5">
+
+      <label for="freeTime">If busy, enter your free time at night (HH:MM, 24hr)</label>
+      <input type="time" id="freeTime">
+
+      <button type="button" onclick="generatePlan()">Generate Plan</button>
+      <button type="button" onclick="goBack()">← Back to Health Check</button>
+      <button type="button" onclick="downloadPDF()">📄 Download PDF Summary</button>
+    </form>
+
+    <div id="planResult" class="result" style="display:none;"></div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    function analyzeHealth() {
+      const symptoms = document.getElementById('symptoms').value.toLowerCase();
+      let diseases = [];
+
+      if (symptoms.includes("cough") && symptoms.includes("fever")) {
+        diseases.push("Flu or Common Cold");
+      }
+      if (symptoms.includes("headache") && symptoms.includes("nausea")) {
+        diseases.push("Migraine");
+      }
+      if (symptoms.includes("chest pain") || symptoms.includes("shortness of breath")) {
+        diseases.push("Heart Issues");
+      }
+      if (symptoms.includes("fatigue") && symptoms.includes("thirst")) {
+        diseases.push("Possible Diabetes");
+      }
+
+      let advice = "Possible Conditions: <br>";
+      advice += diseases.length ? diseases.join(", ") : "No major conditions detected, but consult a doctor if unsure.";
+
+      document.getElementById('result').innerHTML = advice;
+      document.getElementById('result').style.display = 'block';
+    }
+
+    function goToPlanner() {
+      document.getElementById('mainPage').style.display = 'none';
+      document.getElementById('plannerPage').style.display = 'block';
+    }
+
+    function goBack() {
+      document.getElementById('plannerPage').style.display = 'none';
+      document.getElementById('mainPage').style.display = 'block';
+    }
+
+    function generatePlan() {
+      const sleep = parseInt(document.getElementById('sleep').value) || 0;
+      const water = parseInt(document.getElementById('water').value) || 0;
+      const exercise = parseInt(document.getElementById('exercise').value) || 0;
+      const screen = parseInt(document.getElementById('screen').value) || 0;
+      const freeTime = document.getElementById('freeTime').value;
+
+      let plan = "<strong>Your Personalized Daily Plan:</strong><br><br>";
+
+      if (sleep < 7) {
+        plan += "😴 Try to sleep at least 7-8 hours daily.<br>Suggested Sleep: 8:30 PM – 5:00 AM.<br>";
+      } else {
+        plan += "✅ Great! Your sleep hours are healthy.<br>";
+      }
+      if (freeTime) {
+        plan += `Since you're busy, adjust your sleep to start at ${freeTime}.<br>`;
+      }
+
+      if (water < 6) {
+        plan += "💧 Drink at least 7–8 glasses of water daily.<br>";
+      } else if (water > 9) {
+        plan += "⚠️ Don't drink too much water — more than 9 glasses may strain your body.<br>";
+      } else {
+        plan += "✅ Your water intake is balanced.<br>";
+      }
+
+      if (exercise < 20) {
+        plan += "🏃 Do at least 20–30 minutes of exercise (e.g., 15 push-ups, 20 sit-ups, 10 mins jogging).<br>";
+      } else {
+        plan += "✅ Good job! Keep your exercise routine consistent.<br>";
+      }
+
+      if (screen > 5) {
+        plan += "📱 Try to cut down screen time. Avoid screens after 9:00 PM for better sleep.<br>";
+      } else {
+        plan += "✅ Healthy screen habits. Keep avoiding screens late at night.<br>";
+      }
+
+      document.getElementById('planResult').innerHTML = plan;
+      document.getElementById('planResult').style.display = 'block';
+    }
+
+    function downloadPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      let content = "Health Insights Summary\n\n";
+      const routine = document.getElementById('routine')?.value || "";
+      const problems = document.getElementById('problems')?.value || "";
+      const medications = document.getElementById('medications')?.value || "";
+      const symptoms = document.getElementById('symptoms')?.value || "";
+      const result = document.getElementById('result')?.innerText || "";
+      const plan = document.getElementById('planResult')?.innerText || "";
+
+      if (routine) content += `Daily Routine: ${routine}\n`;
+      if (problems) content += `Medical Problems: ${problems}\n`;
+      if (medications) content += `Medications: ${medications}\n`;
+      if (symptoms) content += `Symptoms: ${symptoms}\n`;
+      if (result) content += `\nAnalysis:\n${result}\n`;
+      if (plan) content += `\nDaily Plan:\n${plan}\n`;
+
+      doc.text(content, 10, 10);
+      doc.save("Health_Insights_Summary.pdf");
+    }
+  </script>
+</body>
+</html>
+<!-- partial -->
+  
+</body>
+</html>
